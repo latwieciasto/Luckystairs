@@ -1,0 +1,1446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>爬梯子抽籤遊戲｜Amidakuji</title>
+  <style>
+    :root {
+      --bg-cream: #fdf8f2;
+      --bg-warm: #f6ede2;
+      --card-bg: #ffffff;
+      --ink: #3a312b;
+      --ink-muted: #7a6d63;
+      --accent: #e07a5f;
+      --accent-dark: #c46147;
+      --accent-soft: #fdebe5;
+      --sage: #6b9080;
+      --sage-soft: #eaf2ee;
+      --gold: #d99b26;
+      --gold-soft: #fff6df;
+      --border: #eadfd3;
+      --shadow: 0 10px 28px rgba(92, 67, 48, 0.08);
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", "PingFang TC", sans-serif;
+      background: linear-gradient(160deg, var(--bg-cream) 0%, var(--bg-warm) 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 48px;
+    }
+
+    header.app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .brand-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-badge {
+      font-size: 0.78rem;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: var(--radius-sm);
+      padding: 9px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(224, 122, 95, 0.28);
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-dark);
+    }
+
+    .btn-secondary {
+      background: var(--card-bg);
+      color: var(--ink);
+      border-color: var(--border);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--bg-cream);
+    }
+
+    .btn-sage {
+      background: var(--sage-soft);
+      color: #2f5243;
+      border-color: #cfe0d8;
+    }
+
+    .btn-sage:hover:not(:disabled) {
+      background: #dce9e2;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Setup Mode */
+    .setup-top-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 18px;
+    }
+
+    @media (max-width: 680px) {
+      .setup-top-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="number"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      font-family: inherit;
+      font-size: 0.95rem;
+      color: var(--ink);
+      background: #fffdfb;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(224, 122, 95, 0.16);
+    }
+
+    .count-toggles {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .switches-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .switch-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px 16px;
+      flex: 1 1 280px;
+    }
+
+    .switch-title {
+      font-weight: 700;
+      font-size: 0.95rem;
+    }
+
+    .switch-desc {
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    .toggle-switch {
+      position: relative;
+      display: inline-block;
+      width: 48px;
+      height: 26px;
+      flex-shrink: 0;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      inset: 0;
+      background-color: #d6c8bc;
+      transition: 0.2s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 3px;
+      bottom: 3px;
+      background-color: white;
+      transition: 0.2s;
+      border-radius: 50%;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked + .slider {
+      background-color: var(--accent);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+    }
+
+    .single-mode-box {
+      background: var(--gold-soft);
+      border: 1px solid #f0d79b;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: grid;
+      grid-template-columns: 1.4fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 640px) {
+      .single-mode-box {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .entries-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+
+    .entry-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 8px 10px;
+    }
+
+    .entry-index {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--accent-soft);
+      color: var(--accent-dark);
+      font-size: 0.8rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .entry-inputs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .setup-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+
+    /* Game Mode */
+    .game-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .game-title-wrap h2 {
+      margin: 0;
+      font-size: 1.25rem;
+    }
+
+    .game-subtitle {
+      font-size: 0.86rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .game-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .ladder-board-scroll {
+      width: 100%;
+      overflow-x: auto;
+      padding-bottom: 8px;
+    }
+
+    .ladder-board {
+      min-width: 520px;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+    }
+
+    .node-row {
+      display: grid;
+      gap: 8px;
+    }
+
+    .player-btn {
+      background: #fffdfb;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 62px;
+      position: relative;
+      text-align: center;
+    }
+
+    .player-btn:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .player-btn.revealed {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+    }
+
+    .player-btn.winner-hit {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      box-shadow: 0 0 0 3px rgba(217, 155, 38, 0.25);
+      animation: pulseGold 1.4s ease-in-out infinite;
+    }
+
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 2px rgba(217, 155, 38, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(217, 155, 38, 0.12); }
+    }
+
+    .player-num {
+      font-size: 0.72rem;
+      color: var(--ink-muted);
+      font-weight: 700;
+    }
+
+    .player-name {
+      font-size: 0.92rem;
+      font-weight: 700;
+      word-break: break-word;
+    }
+
+    .crown-tag {
+      font-size: 0.75rem;
+      background: #ffe8a3;
+      color: #7c5200;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+      margin-top: 2px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      margin: 6px 0;
+    }
+
+    canvas#ladderCanvas {
+      display: block;
+      width: 100%;
+      height: 360px;
+      border-radius: var(--radius-md);
+      background: #fffcf8;
+      border: 1px dashed #e6d8c8;
+    }
+
+    .result-card {
+      background: #fffdfb;
+      border: 2px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px 6px;
+      min-height: 62px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-weight: 700;
+      font-size: 0.9rem;
+      word-break: break-word;
+    }
+
+    .result-card.mystery {
+      color: var(--ink-muted);
+      background: var(--bg-cream);
+    }
+
+    .result-card.revealed-card {
+      border-color: var(--sage);
+      background: var(--sage-soft);
+      color: #244437;
+    }
+
+    .result-card.winner-card {
+      border-color: var(--gold);
+      background: var(--gold-soft);
+      color: #6b4500;
+      box-shadow: 0 0 0 3px rgba(217, 155, 38, 0.22);
+    }
+
+    /* Results Table */
+    .results-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .results-header h3 {
+      margin: 0;
+      font-size: 1.05rem;
+    }
+
+    .results-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+      gap: 10px;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .result-item.hit {
+      background: var(--gold-soft);
+      border-color: #ecc872;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: #2f2620;
+      color: #fff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 999;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.2);
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <h1 class="brand-title">
+        <span>🪜 爬梯子抽籤</span>
+        <span class="brand-badge">Amidakuji</span>
+      </h1>
+      <div class="header-actions">
+        <button id="shareLinkBtn" class="btn-sage" type="button">🔗 複製分享連結</button>
+        <button id="switchModeBtn" class="btn-secondary" type="button">⚙️ 返回設定</button>
+      </div>
+    </header>
+
+    <!-- Setup Mode -->
+    <section id="setupPanel" class="panel">
+      <div class="setup-top-row">
+        <div class="field-group">
+          <label for="gameTitleInput">抽籤活動標題</label>
+          <input id="gameTitleInput" type="text" maxlength="40" placeholder="例如：今晚吃什麼 / 交換禮物抽籤" />
+        </div>
+        <div class="field-group">
+          <label>參加人數（2～12 人）</label>
+          <div class="count-toggles">
+            <button id="decreaseCountBtn" class="btn-secondary" type="button">－</button>
+            <span id="countDisplay" style="min-width: 54px; text-align: center; font-weight: 700;">4 人</span>
+            <button id="increaseCountBtn" class="btn-secondary" type="button">＋</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="switches-row">
+        <div class="switch-card">
+          <div>
+            <div class="switch-title">🕵️ 神祕模式</div>
+            <div class="switch-desc">揭曉前底部結果顯示為「？」，增加刺激感</div>
+          </div>
+          <label class="toggle-switch">
+            <input id="mysteryToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="switch-card">
+          <div>
+            <div class="switch-title">🎯 單一結果模式（只有一個人走到結果）</div>
+            <div class="switch-desc">隨機指定 1 個位置放最終結果，其餘顯示未中獎文字</div>
+          </div>
+          <label class="toggle-switch">
+            <input id="singleModeToggle" type="checkbox" />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </div>
+
+      <div id="singleModeConfig" class="single-mode-box hidden">
+        <div class="field-group">
+          <label for="singleResultInput">唯一結果 / 大獎 / 懲罰內容</label>
+          <input id="singleResultInput" type="text" maxlength="30" placeholder="例如：請客喝珍奶 / 獲得頭獎" />
+        </div>
+        <div class="field-group">
+          <label for="missTextInput">其他人顯示文字（預設：沒中）</label>
+          <input id="missTextInput" type="text" maxlength="20" placeholder="沒中" />
+        </div>
+      </div>
+
+      <div id="entriesGrid" class="entries-grid"></div>
+
+      <div class="setup-footer">
+        <div style="display: flex; flex-wrap: wrap; gap: 8px;">
+          <button id="shuffleEntriesBtn" class="btn-secondary" type="button">🔀 一鍵打亂選項</button>
+          <button id="fillSampleBtn" class="btn-secondary" type="button">✨ 填入範例</button>
+        </div>
+        <button id="startGameBtn" class="btn-primary" type="button">🚀 生成梯子並開始</button>
+      </div>
+    </section>
+
+    <!-- Game Mode -->
+    <section id="gamePanel" class="panel hidden">
+      <div class="game-toolbar">
+        <div class="game-title-wrap">
+          <h2 id="displayGameTitle">爬梯子抽籤</h2>
+          <div id="gameModeHint" class="game-subtitle">點擊上方任一參加者名稱開始走梯子</div>
+        </div>
+        <div class="game-buttons">
+          <button id="resetRevealedBtn" class="btn-secondary" type="button">🔄 重設未揭曉</button>
+          <button id="regenerateLadderBtn" class="btn-secondary" type="button">🎲 重新生成梯子</button>
+          <button id="revealAllBtn" class="btn-sage" type="button">👀 全部揭曉</button>
+        </div>
+      </div>
+
+      <div class="ladder-board-scroll">
+        <div id="ladderBoard" class="ladder-board">
+          <div id="playersRow" class="node-row"></div>
+          <div class="canvas-wrap">
+            <canvas id="ladderCanvas" width="900" height="360"></canvas>
+          </div>
+          <div id="resultsRow" class="node-row"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Revealed Results Summary -->
+    <section id="resultsSection" class="panel hidden">
+      <div class="results-header">
+        <h3>📜 抽籤結果紀錄</h3>
+        <button id="copyLineBtn" class="btn-sage" type="button">📋 複製結果給 LINE</button>
+      </div>
+      <div id="resultsList" class="results-list"></div>
+    </section>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const MIN_PLAYERS = 2;
+    const MAX_PLAYERS = 12;
+
+    const PATH_COLORS = [
+      "#e07a5f", "#3d85c6", "#6b9080", "#d99b26",
+      "#8e6bbf", "#c95d63", "#2a9d8f", "#b56576",
+      "#457b9d", "#e09f3e", "#588157", "#9b5de5"
+    ];
+
+    const state = {
+      title: "今晚吃什麼爬梯子",
+      count: 4,
+      players: ["阿明", "小美", "志偉", "雅婷"],
+      results: ["拉麵", "火鍋", "壽司", "義大利麵"],
+      mysteryMode: false,
+      singleMode: false,
+      singleResult: "今晚大獎：免做家事一次",
+      missText: "沒中",
+      singleIndex: 0,
+      rungs: [], // { rowIndex, colIndex, yRatio }
+      revealed: {}, // playerIndex -> { endCol, finalText, isWinnerHit }
+      animatingPlayer: null,
+      animationProgress: 0
+    };
+
+    const els = {
+      setupPanel: document.getElementById("setupPanel"),
+      gamePanel: document.getElementById("gamePanel"),
+      resultsSection: document.getElementById("resultsSection"),
+      gameTitleInput: document.getElementById("gameTitleInput"),
+      countDisplay: document.getElementById("countDisplay"),
+      decreaseCountBtn: document.getElementById("decreaseCountBtn"),
+      increaseCountBtn: document.getElementById("increaseCountBtn"),
+      mysteryToggle: document.getElementById("mysteryToggle"),
+      singleModeToggle: document.getElementById("singleModeToggle"),
+      singleModeConfig: document.getElementById("singleModeConfig"),
+      singleResultInput: document.getElementById("singleResultInput"),
+      missTextInput: document.getElementById("missTextInput"),
+      entriesGrid: document.getElementById("entriesGrid"),
+      shuffleEntriesBtn: document.getElementById("shuffleEntriesBtn"),
+      fillSampleBtn: document.getElementById("fillSampleBtn"),
+      startGameBtn: document.getElementById("startGameBtn"),
+      switchModeBtn: document.getElementById("switchModeBtn"),
+      shareLinkBtn: document.getElementById("shareLinkBtn"),
+      displayGameTitle: document.getElementById("displayGameTitle"),
+      gameModeHint: document.getElementById("gameModeHint"),
+      resetRevealedBtn: document.getElementById("resetRevealedBtn"),
+      regenerateLadderBtn: document.getElementById("regenerateLadderBtn"),
+      revealAllBtn: document.getElementById("revealAllBtn"),
+      playersRow: document.getElementById("playersRow"),
+      resultsRow: document.getElementById("resultsRow"),
+      canvas: document.getElementById("ladderCanvas"),
+      resultsList: document.getElementById("resultsList"),
+      copyLineBtn: document.getElementById("copyLineBtn"),
+      toast: document.getElementById("toast")
+    };
+
+    let toastTimer = null;
+    function showToast(msg) {
+      els.toast.textContent = msg;
+      els.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        els.toast.classList.remove("show");
+      }, 2400);
+    }
+
+    function syncArraysToCount() {
+      while (state.players.length < state.count) {
+        state.players.push(`參加者 ${state.players.length + 1}`);
+      }
+      while (state.results.length < state.count) {
+        state.results.push(`選項 ${state.results.length + 1}`);
+      }
+      state.players = state.players.slice(0, state.count);
+      state.results = state.results.slice(0, state.count);
+      if (state.singleIndex >= state.count) {
+        state.singleIndex = Math.floor(Math.random() * state.count);
+      }
+    }
+
+    function renderSetup() {
+      syncArraysToCount();
+      els.gameTitleInput.value = state.title;
+      els.countDisplay.textContent = `${state.count} 人`;
+      els.mysteryToggle.checked = state.mysteryMode;
+      els.singleModeToggle.checked = state.singleMode;
+      els.singleModeConfig.classList.toggle("hidden", !state.singleMode);
+      els.singleResultInput.value = state.singleResult;
+      els.missTextInput.value = state.missText;
+
+      els.entriesGrid.innerHTML = "";
+      for (let i = 0; i < state.count; i++) {
+        const row = document.createElement("div");
+        row.className = "entry-row";
+
+        const badge = document.createElement("span");
+        badge.className = "entry-index";
+        badge.textContent = i + 1;
+
+        const inputsWrap = document.createElement("div");
+        inputsWrap.className = "entry-inputs";
+
+        const pInput = document.createElement("input");
+        pInput.type = "text";
+        pInput.maxLength = 18;
+        pInput.placeholder = `參加者 ${i + 1}`;
+        pInput.value = state.players[i] || "";
+        pInput.addEventListener("input", (e) => {
+          state.players[i] = e.target.value;
+        });
+
+        inputsWrap.appendChild(pInput);
+
+        if (!state.singleMode) {
+          const rInput = document.createElement("input");
+          rInput.type = "text";
+          rInput.maxLength = 24;
+          rInput.placeholder = `結果 ${i + 1}`;
+          rInput.value = state.results[i] || "";
+          rInput.addEventListener("input", (e) => {
+            state.results[i] = e.target.value;
+          });
+          inputsWrap.appendChild(rInput);
+        }
+
+        row.appendChild(badge);
+        row.appendChild(inputsWrap);
+        els.entriesGrid.appendChild(row);
+      }
+    }
+
+    function generateLadderRungs() {
+      const cols = state.count;
+      const rowsCount = Math.max(7, cols + 4);
+      const rungs = [];
+      let lastRowUsedCols = new Set();
+
+      for (let r = 0; r < rowsCount; r++) {
+        const yRatio = (r + 0.7) / (rowsCount + 0.4);
+        const usedThisRow = new Set();
+        for (let c = 0; c < cols - 1; c++) {
+          if (usedThisRow.has(c - 1) || usedThisRow.has(c + 1)) continue;
+          if (lastRowUsedCols.has(c) && Math.random() < 0.45) continue;
+          if (Math.random() < 0.44) {
+            rungs.push({ rowIndex: r, colIndex: c, yRatio });
+            usedThisRow.add(c);
+          }
+        }
+        lastRowUsedCols = usedThisRow;
+      }
+
+      // Ensure at least some rungs exist
+      if (rungs.length === 0 && cols >= 2) {
+        rungs.push({ rowIndex: 1, colIndex: 0, yRatio: 0.25 });
+      }
+      state.rungs = rungs;
+    }
+
+    function getEffectiveSlotLabel(slotIndex) {
+      if (state.singleMode) {
+        if (slotIndex === state.singleIndex) {
+          return (state.singleResult || "唯一結果").trim() || "唯一結果";
+        }
+        return (state.missText || "沒中").trim() || "沒中";
+      }
+      return (state.results[slotIndex] || `結果 ${slotIndex + 1}`).trim() || `結果 ${slotIndex + 1}`;
+    }
+
+    function tracePath(startCol) {
+      // Returns array of points in normalized coordinates: { xCol, y } where y is 0..1
+      // and final ending column index
+      const sorted = [...state.rungs].sort((a, b) => a.yRatio - b.yRatio);
+      let currCol = startCol;
+      const points = [{ xCol: currCol, y: 0 }];
+
+      for (const rung of sorted) {
+        if (rung.colIndex === currCol) {
+          points.push({ xCol: currCol, y: rung.yRatio });
+          currCol = currCol + 1;
+          points.push({ xCol: currCol, y: rung.yRatio });
+        } else if (rung.colIndex === currCol - 1) {
+          points.push({ xCol: currCol, y: rung.yRatio });
+          currCol = currCol - 1;
+          points.push({ xCol: currCol, y: rung.yRatio });
+        }
+      }
+
+      points.push({ xCol: currCol, y: 1 });
+      return { points, endCol: currCol };
+    }
+
+    function resetRevealedOnly() {
+      state.revealed = {};
+      state.animatingPlayer = null;
+      state.animationProgress = 0;
+      renderGameBoard();
+      renderResultsSection();
+    }
+
+    function startNewLadderSession() {
+      state.title = (els.gameTitleInput.value || "爬梯子抽籤").trim() || "爬梯子抽籤";
+      state.singleResult = (els.singleResultInput.value || "唯一結果").trim() || "唯一結果";
+      state.missText = (els.missTextInput.value || "沒中").trim() || "沒中";
+      syncArraysToCount();
+
+      for (let i = 0; i < state.count; i++) {
+        state.players[i] = (state.players[i] || `參加者 ${i + 1}`).trim() || `參加者 ${i + 1}`;
+        state.results[i] = (state.results[i] || `結果 ${i + 1}`).trim() || `結果 ${i + 1}`;
+      }
+
+      if (state.singleMode) {
+        state.singleIndex = Math.floor(Math.random() * state.count);
+      }
+
+      generateLadderRungs();
+      state.revealed = {};
+      state.animatingPlayer = null;
+      state.animationProgress = 0;
+
+      els.setupPanel.classList.add("hidden");
+      els.gamePanel.classList.remove("hidden");
+      els.resultsSection.classList.remove("hidden");
+      els.switchModeBtn.textContent = "⚙️ 返回設定";
+
+      renderGameBoard();
+      renderResultsSection();
+      updateHashFromState();
+    }
+
+    function switchToSetup() {
+      els.setupPanel.classList.remove("hidden");
+      els.gamePanel.classList.add("hidden");
+      els.resultsSection.classList.add("hidden");
+      renderSetup();
+    }
+
+    function renderGameBoard() {
+      els.displayGameTitle.textContent = state.title;
+      if (state.singleMode) {
+        els.gameModeHint.textContent = `🎯 單一結果模式啟動（僅 1 個位置放「${state.singleResult}」${state.mysteryMode ? "・神祕模式開啟" : ""}）`;
+      } else {
+        els.gameModeHint.textContent = `點擊上方任一參加者開始走梯子${state.mysteryMode ? "・🕵️ 神祕模式開啟" : ""}`;
+      }
+
+      const gridTemplate = `repeat(${state.count}, minmax(88px, 1fr))`;
+      els.playersRow.style.gridTemplateColumns = gridTemplate;
+      els.resultsRow.style.gridTemplateColumns = gridTemplate;
+
+      els.playersRow.innerHTML = "";
+      for (let i = 0; i < state.count; i++) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "player-btn";
+        const rev = state.revealed[i];
+        if (rev) {
+          btn.classList.add("revealed");
+          if (rev.isWinnerHit) btn.classList.add("winner-hit");
+        }
+        btn.disabled = state.animatingPlayer !== null;
+
+        const numSpan = document.createElement("span");
+        numSpan.className = "player-num";
+        numSpan.textContent = `#${i + 1}`;
+
+        const nameSpan = document.createElement("span");
+        nameSpan.className = "player-name";
+        nameSpan.textContent = state.players[i];
+
+        btn.appendChild(numSpan);
+        btn.appendChild(nameSpan);
+
+        if (rev && rev.isWinnerHit) {
+          const crown = document.createElement("span");
+          crown.className = "crown-tag";
+          crown.textContent = "👑 命中結果";
+          btn.appendChild(crown);
+        }
+
+        btn.addEventListener("click", () => handlePlayerClick(i));
+        els.playersRow.appendChild(btn);
+      }
+
+      // Determine which bottom slots have been reached by revealed players
+      const reachedEndCols = new Set();
+      const winnerHitEndCols = new Set();
+      Object.values(state.revealed).forEach((info) => {
+        reachedEndCols.add(info.endCol);
+        if (info.isWinnerHit) winnerHitEndCols.add(info.endCol);
+      });
+
+      els.resultsRow.innerHTML = "";
+      for (let c = 0; c < state.count; c++) {
+        const card = document.createElement("div");
+        card.className = "result-card";
+        const isReached = reachedEndCols.has(c);
+        const showActual = !state.mysteryMode || isReached;
+
+        if (!showActual) {
+          card.classList.add("mystery");
+          card.textContent = "？";
+        } else {
+          card.textContent = getEffectiveSlotLabel(c);
+          if (isReached) {
+            card.classList.add(winnerHitEndCols.has(c) ? "winner-card" : "revealed-card");
+          }
+        }
+        els.resultsRow.appendChild(card);
+      }
+
+      drawCanvas();
+    }
+
+    function getColumnX(colIndex, width) {
+      const paddingX = Math.max(36, width / (state.count * 2.2));
+      if (state.count === 1) return width / 2;
+      const usable = width - paddingX * 2;
+      return paddingX + (colIndex / (state.count - 1)) * usable;
+    }
+
+    function drawCanvas() {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = els.canvas.getBoundingClientRect();
+      const cssWidth = Math.max(520, rect.width || 800);
+      const cssHeight = 360;
+
+      els.canvas.width = Math.round(cssWidth * dpr);
+      els.canvas.height = Math.round(cssHeight * dpr);
+
+      const ctx = els.canvas.getContext("2d");
+      ctx.save();
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, cssWidth, cssHeight);
+
+      const topY = 16;
+      const bottomY = cssHeight - 16;
+      const ladderHeight = bottomY - topY;
+
+      // Vertical rails
+      ctx.strokeStyle = "#cbb8a6";
+      ctx.lineWidth = 3;
+      ctx.lineCap = "round";
+      for (let c = 0; c < state.count; c++) {
+        const x = getColumnX(c, cssWidth);
+        ctx.beginPath();
+        ctx.moveTo(x, topY);
+        ctx.lineTo(x, bottomY);
+        ctx.stroke();
+      }
+
+      // Horizontal rungs
+      ctx.strokeStyle = "#b39a84";
+      ctx.lineWidth = 3;
+      for (const rung of state.rungs) {
+        const x1 = getColumnX(rung.colIndex, cssWidth);
+        const x2 = getColumnX(rung.colIndex + 1, cssWidth);
+        const y = topY + rung.yRatio * ladderHeight;
+        ctx.beginPath();
+        ctx.moveTo(x1, y);
+        ctx.lineTo(x2, y);
+        ctx.stroke();
+      }
+
+      // Draw already revealed paths
+      Object.entries(state.revealed).forEach(([pIdxStr, info]) => {
+        const pIdx = Number(pIdxStr);
+        if (pIdx === state.animatingPlayer) return;
+        const { points } = tracePath(pIdx);
+        drawPolylineProgress(ctx, points, 1, cssWidth, topY, ladderHeight, PATH_COLORS[pIdx % PATH_COLORS.length], 4);
+      });
+
+      // Draw currently animating path
+      if (state.animatingPlayer !== null) {
+        const { points } = tracePath(state.animatingPlayer);
+        const color = PATH_COLORS[state.animatingPlayer % PATH_COLORS.length];
+        const tip = drawPolylineProgress(ctx, points, state.animationProgress, cssWidth, topY, ladderHeight, color, 5);
+        if (tip) {
+          ctx.fillStyle = color;
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, 7, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = "#ffffff";
+          ctx.beginPath();
+          ctx.arc(tip.x, tip.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      ctx.restore();
+    }
+
+    function drawPolylineProgress(ctx, points, progress, width, topY, ladderHeight, color, lineWidth) {
+      if (points.length < 2) return null;
+      const toScreen = (pt) => ({
+        x: getColumnX(pt.xCol, width),
+        y: topY + pt.y * ladderHeight
+      });
+
+      let totalLen = 0;
+      const segLens = [];
+      for (let i = 0; i < points.length - 1; i++) {
+        const a = toScreen(points[i]);
+        const b = toScreen(points[i + 1]);
+        const len = Math.hypot(b.x - a.x, b.y - a.y);
+        segLens.push(len);
+        totalLen += len;
+      }
+
+      let targetDist = totalLen * Math.max(0, Math.min(1, progress));
+      ctx.strokeStyle = color;
+      ctx.lineWidth = lineWidth;
+      ctx.lineJoin = "round";
+      ctx.lineCap = "round";
+      ctx.beginPath();
+
+      const startPt = toScreen(points[0]);
+      ctx.moveTo(startPt.x, startPt.y);
+      let currentTip = startPt;
+
+      for (let i = 0; i < segLens.length; i++) {
+        const a = toScreen(points[i]);
+        const b = toScreen(points[i + 1]);
+        const len = segLens[i];
+        if (targetDist >= len || len === 0) {
+          ctx.lineTo(b.x, b.y);
+          currentTip = b;
+          targetDist -= len;
+        } else {
+          const ratio = targetDist / len;
+          const midX = a.x + (b.x - a.x) * ratio;
+          const midY = a.y + (b.y - a.y) * ratio;
+          ctx.lineTo(midX, midY);
+          currentTip = { x: midX, y: midY };
+          break;
+        }
+      }
+
+      ctx.stroke();
+      return currentTip;
+    }
+
+    function finalizePlayerReveal(playerIndex, endCol) {
+      const finalText = getEffectiveSlotLabel(endCol);
+      const isWinnerHit = state.singleMode && endCol === state.singleIndex;
+      state.revealed[playerIndex] = { endCol, finalText, isWinnerHit };
+      renderGameBoard();
+      renderResultsSection();
+      if (isWinnerHit) {
+        showToast(`🎉 ${state.players[playerIndex]} 命中唯一結果：${finalText}！`);
+      }
+    }
+
+    function handlePlayerClick(playerIndex) {
+      if (state.animatingPlayer !== null) return;
+      if (state.revealed[playerIndex]) {
+        const info = state.revealed[playerIndex];
+        showToast(`${state.players[playerIndex]} → ${info.finalText}`);
+        return;
+      }
+
+      const { endCol } = tracePath(playerIndex);
+      state.animatingPlayer = playerIndex;
+      state.animationProgress = 0;
+      renderGameBoard();
+
+      const duration = 950;
+      const startTime = performance.now();
+
+      function step(now) {
+        const elapsed = now - startTime;
+        const t = Math.min(1, elapsed / duration);
+        // Ease in-out
+        state.animationProgress = t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+        drawCanvas();
+
+        if (t < 1) {
+          requestAnimationFrame(step);
+        } else {
+          state.animatingPlayer = null;
+          state.animationProgress = 0;
+          finalizePlayerReveal(playerIndex, endCol);
+        }
+      }
+
+      requestAnimationFrame(step);
+    }
+
+    function revealAllPlayers() {
+      if (state.animatingPlayer !== null) return;
+      for (let i = 0; i < state.count; i++) {
+        if (!state.revealed[i]) {
+          const { endCol } = tracePath(i);
+          state.revealed[i] = {
+            endCol,
+            finalText: getEffectiveSlotLabel(endCol),
+            isWinnerHit: state.singleMode && endCol === state.singleIndex
+          };
+        }
+      }
+      renderGameBoard();
+      renderResultsSection();
+      showToast("已揭曉所有參加者結果");
+    }
+
+    function renderResultsSection() {
+      els.resultsList.innerHTML = "";
+      for (let i = 0; i < state.count; i++) {
+        const item = document.createElement("div");
+        item.className = "result-item";
+        const rev = state.revealed[i];
+        if (rev && rev.isWinnerHit) item.classList.add("hit");
+
+        const nameSpan = document.createElement("span");
+        nameSpan.style.fontWeight = "700";
+        nameSpan.textContent = `${i + 1}. ${state.players[i]}`;
+
+        const valSpan = document.createElement("span");
+        if (!rev) {
+          valSpan.style.color = "var(--ink-muted)";
+          valSpan.textContent = "尚未揭曉";
+        } else {
+          valSpan.style.fontWeight = "700";
+          valSpan.textContent = rev.isWinnerHit ? `👑 ${rev.finalText}` : rev.finalText;
+        }
+
+        item.appendChild(nameSpan);
+        item.appendChild(valSpan);
+        els.resultsList.appendChild(item);
+      }
+    }
+
+    function buildShareUrl() {
+      const payload = {
+        v: 2,
+        title: state.title,
+        count: state.count,
+        players: state.players,
+        results: state.results,
+        mysteryMode: state.mysteryMode,
+        singleMode: state.singleMode,
+        singleResult: state.singleResult,
+        missText: state.missText,
+        singleIndex: state.singleIndex,
+        rungs: state.rungs
+      };
+      const jsonStr = JSON.stringify(payload);
+      const utf8Bytes = new TextEncoder().encode(jsonStr);
+      let binary = "";
+      for (let i = 0; i < utf8Bytes.length; i++) {
+        binary += String.fromCharCode(utf8Bytes[i]);
+      }
+      const b64 = btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}#d=${b64}`;
+    }
+
+    function updateHashFromState() {
+      try {
+        window.history.replaceState(null, "", `#d=${buildShareUrl().split("#d=")[1]}`);
+      } catch (_) {
+        // Ignore history restriction in sandboxed frames
+      }
+    }
+
+    function loadStateFromHash() {
+      const hash = window.location.hash || "";
+      const match = hash.match(/[#&]d=([A-Za-z0-9\-_]+)/);
+      if (!match) return false;
+
+      try {
+        let b64 = match[1].replace(/-/g, "+").replace(/_/g, "/");
+        while (b64.length % 4) b64 += "=";
+        const binary = atob(b64);
+        const bytes = new Uint8Array(binary.length);
+        for (let i = 0; i < binary.length; i++) {
+          bytes[i] = binary.charCodeAt(i);
+        }
+        const jsonStr = new TextDecoder().decode(bytes);
+        const data = JSON.parse(jsonStr);
+
+        if (!data || typeof data.count !== "number") return false;
+        state.title = typeof data.title === "string" && data.title.trim() ? data.title.trim() : "爬梯子抽籤";
+        state.count = Math.max(MIN_PLAYERS, Math.min(MAX_PLAYERS, Math.round(data.count)));
+        state.players = Array.isArray(data.players) ? data.players.slice(0, state.count) : [];
+        state.results = Array.isArray(data.results) ? data.results.slice(0, state.count) : [];
+        state.mysteryMode = Boolean(data.mysteryMode);
+        state.singleMode = Boolean(data.singleMode);
+        state.singleResult = typeof data.singleResult === "string" && data.singleResult.trim() ? data.singleResult.trim() : "唯一結果";
+        state.missText = typeof data.missText === "string" && data.missText.trim() ? data.missText.trim() : "沒中";
+        state.singleIndex = typeof data.singleIndex === "number" ? Math.max(0, Math.min(state.count - 1, Math.round(data.singleIndex))) : 0;
+        syncArraysToCount();
+
+        if (Array.isArray(data.rungs) && data.rungs.length > 0) {
+          state.rungs = data.rungs
+            .filter((r) => typeof r.colIndex === "number" && typeof r.yRatio === "number" && r.colIndex >= 0 && r.colIndex < state.count - 1)
+            .map((r, idx) => ({
+              rowIndex: typeof r.rowIndex === "number" ? r.rowIndex : idx,
+              colIndex: Math.round(r.colIndex),
+              yRatio: Math.max(0.05, Math.min(0.95, Number(r.yRatio)))
+            }));
+        } else {
+          generateLadderRungs();
+        }
+
+        state.revealed = {};
+        state.animatingPlayer = null;
+        state.animationProgress = 0;
+        return true;
+      } catch (err) {
+        console.warn("Failed to parse share hash:", err);
+        return false;
+      }
+    }
+
+    async function copyTextToClipboard(text, successMsg) {
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(text);
+          showToast(successMsg);
+          return;
+        }
+      } catch (_) {
+        // Fallback below
+      }
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (_) {
+        showToast("複製失敗，請手動選取複製");
+      }
+      document.body.removeChild(ta);
+    }
+
+    function formatLineSummary() {
+      const lines = [`🪜【${state.title}】抽籤結果`];
+      if (state.singleMode) {
+        lines.push(`🎯 單一結果：${state.singleResult}`);
+      }
+      lines.push("──────────");
+      for (let i = 0; i < state.count; i++) {
+        const rev = state.revealed[i];
+        if (!rev) {
+          lines.push(`${i + 1}. ${state.players[i]} →（尚未揭曉）`);
+        } else if (rev.isWinnerHit) {
+          lines.push(`${i + 1}. ${state.players[i]} → 👑 ${rev.finalText}`);
+        } else {
+          lines.push(`${i + 1}. ${state.players[i]} → ${rev.finalText}`);
+        }
+      }
+      lines.push("──────────");
+      lines.push(`🔗 梯子連結：${buildShareUrl()}`);
+      return lines.join("\n");
+    }
+
+    // Event Listeners
+    els.decreaseCountBtn.addEventListener("click", () => {
+      if (state.count > MIN_PLAYERS) {
+        state.count -= 1;
+        renderSetup();
+      }
+    });
+
+    els.increaseCountBtn.addEventListener("click", () => {
+      if (state.count < MAX_PLAYERS) {
+        state.count += 1;
+        renderSetup();
+      }
+    });
+
+    els.gameTitleInput.addEventListener("input", (e) => {
+      state.title = e.target.value;
+    });
+
+    els.mysteryToggle.addEventListener("change", (e) => {
+      state.mysteryMode = e.target.checked;
+    });
+
+    els.singleModeToggle.addEventListener("change", (e) => {
+      state.singleMode = e.target.checked;
+      renderSetup();
+    });
+
+    els.singleResultInput.addEventListener("input", (e) => {
+      state.singleResult = e.target.value;
+    });
+
+    els.missTextInput.addEventListener("input", (e) => {
+      state.missText = e.target.value;
+    });
+
+    els.shuffleEntriesBtn.addEventListener("click", () => {
+      syncArraysToCount();
+      for (let i = state.players.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [state.players[i], state.players[j]] = [state.players[j], state.players[i]];
+      }
+      if (!state.singleMode) {
+        for (let i = state.results.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [state.results[i], state.results[j]] = [state.results[j], state.results[i]];
+        }
+      }
+      renderSetup();
+      showToast("已打亂選項順序");
+    });
+
+    els.fillSampleBtn.addEventListener("click", () => {
+      state.title = "週末下午茶爬梯子";
+      state.count = 6;
+      state.players = ["小魚", "阿哲", "晴晴", "大雄", "安安", "凱文"];
+      state.results = ["手搖飲一杯", "可頌麵包", "起司蛋糕", "黑咖啡", "水果茶", "布丁"];
+      state.singleResult = "高級甜點禮盒";
+      state.missText = "下次再接再厲";
+      renderSetup();
+      showToast("已填入範例名單");
+    });
+
+    els.startGameBtn.addEventListener("click", startNewLadderSession);
+    els.switchModeBtn.addEventListener("click", switchToSetup);
+
+    els.shareLinkBtn.addEventListener("click", () => {
+      if (!els.setupPanel.classList.contains("hidden")) {
+        state.title = (els.gameTitleInput.value || "爬梯子抽籤").trim() || "爬梯子抽籤";
+        state.singleResult = (els.singleResultInput.value || "唯一結果").trim() || "唯一結果";
+        state.missText = (els.missTextInput.value || "沒中").trim() || "沒中";
+        syncArraysToCount();
+        if (state.rungs.length === 0) generateLadderRungs();
+      }
+      copyTextToClipboard(buildShareUrl(), "已複製分享連結，傳給朋友一起玩吧！");
+    });
+
+    els.resetRevealedBtn.addEventListener("click", () => {
+      if (state.animatingPlayer !== null) return;
+      resetRevealedOnly();
+      showToast("已重設所有未揭曉狀態");
+    });
+
+    els.regenerateLadderBtn.addEventListener("click", () => {
+      if (state.animatingPlayer !== null) return;
+      generateLadderRungs();
+      if (state.singleMode) {
+        state.singleIndex = Math.floor(Math.random() * state.count);
+      }
+      state.revealed = {};
+      renderGameBoard();
+      renderResultsSection();
+      updateHashFromState();
+      showToast("已重新生成梯子結構");
+    });
+
+    els.revealAllBtn.addEventListener("click", revealAllPlayers);
+
+    els.copyLineBtn.addEventListener("click", () => {
+      copyTextToClipboard(formatLineSummary(), "已複製 LINE 格式結果！");
+    });
+
+    window.addEventListener("resize", () => {
+      if (!els.gamePanel.classList.contains("hidden")) {
+        drawCanvas();
+      }
+    });
+
+    // Initial boot
+    if (loadStateFromHash()) {
+      els.setupPanel.classList.add("hidden");
+      els.gamePanel.classList.remove("hidden");
+      els.resultsSection.classList.remove("hidden");
+      renderGameBoard();
+      renderResultsSection();
+    } else {
+      renderSetup();
+    }
+  </script>
+</body>
+</html>
